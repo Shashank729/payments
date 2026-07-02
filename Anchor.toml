@@ -1,0 +1,23 @@
+[toolchain]
+package_manager = "yarn"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+payments = "4YG6A7SxmWaMJKRqUrfBMVrH8KFSHT53Fr9RBRGv1toJ"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npx ts-mocha -p ./tsconfig.json -t 1000000 programs/payments/tests/payments.ts"
+# Devnet requires SBPF v3, and the lockfile needs rustc >= 1.89 (platform-tools v1.54).
+# Plain `anchor build` targets v0 and is rejected on-chain, so build the program this way:
+build-program = "cd programs/payments && cargo build-sbf --tools-version v1.54 --arch v3"
+# Deploys the built program using the RPC from your `solana config` (set to devnet).
+deploy-program = "solana program deploy target/deploy/payments.so --program-id target/deploy/payments-keypair.json --use-rpc --with-compute-unit-price 50000 --max-sign-attempts 200"
+
+[hooks]
